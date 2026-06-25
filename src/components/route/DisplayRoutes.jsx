@@ -202,6 +202,10 @@ export default function DisplayRoutes({
 
                                 <th>Type</th>
 
+                                <th>Trip Date</th>
+
+                                <th>Fare</th>
+
                                 <th>Status</th>
 
                               </tr>
@@ -227,6 +231,18 @@ export default function DisplayRoutes({
                                       {vehicle.vehicleType}
 
                                     </span>
+
+                                  </td>
+
+                                  <td>
+
+                                    {vehicle.tripDate}
+
+                                  </td>
+
+                                  <td>
+
+                                    Rs. {vehicle.fare}
 
                                   </td>
 

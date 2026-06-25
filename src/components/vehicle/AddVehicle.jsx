@@ -8,22 +8,20 @@ export default function AddVehicle() {
   const { register, handleSubmit, formState } = useForm();
 
   const [routes, setRoutes] = useState([]);
+  const [loadingRoutes, setLoadingRoutes] = useState(true);
 
   const navigateTo = useNavigate();
 
-
   async function collectFormData(formData) {
-
-    console.log(formData);
 
     let vehicleObject = {
       vehicleName: formData.vehicleName,
       vehicleNumber: formData.vehicleNumber,
       vehicleType: formData.vehicleType,
-      capacity: formData.capacity,
-      source: formData.source,
-      destination: formData.destination,
+      capacity: Number(formData.capacity),
+      fare: Number(formData.farePerSeat),
       status: formData.status,
+      tripDate: formData.tripDate,
 
       route: {
         routeId: Number(formData.routeId)
@@ -49,26 +47,34 @@ export default function AddVehicle() {
 
     if (response.status === 201 || response.status === 200) {
       toast.success("Vehicle Added Successfully!");
-      navigateTo("/admin", { replace: true });
-    } else {
+      navigateTo("/admin");
+    }
+    else {
       toast.error("Vehicle not added!");
     }
   }
-
 
   useEffect(() => {
 
     async function fetchRoutes() {
 
-      let response = await fetch(
-        "http://localhost:8080/api/v1/admin/routes"
-      );
+      try {
 
-      let responseObject = await response.json();
+        let response = await fetch(
+          "http://localhost:8080/api/v1/admin/routes"
+        );
 
-      console.log(responseObject.data);
+        let responseObject = await response.json();
 
-      setRoutes(responseObject.data || []);
+        setRoutes(responseObject.data || []);
+      }
+      catch (error) {
+        console.log(error);
+        toast.error("Failed to load routes");
+      }
+      finally {
+        setLoadingRoutes(false);
+      }
     }
 
     fetchRoutes();
@@ -77,7 +83,10 @@ export default function AddVehicle() {
 
   return (
 
-    <div className="container mt-4" style={{ maxWidth: "850px" }}>
+    <div
+      className="container mt-4"
+      style={{ maxWidth: "900px" }}
+    >
 
       <div className="card shadow border-0">
 
@@ -102,7 +111,7 @@ export default function AddVehicle() {
             {/* Vehicle Name + Number */}
             <div className="row">
 
-              <div className="mb-3 col-md-6">
+              <div className="col-md-6">
 
                 <label className="form-label fw-semibold">
                   Vehicle Name
@@ -115,7 +124,7 @@ export default function AddVehicle() {
                       ? "is-invalid"
                       : ""
                   }`}
-                  placeholder="Enter vehicle name"
+                  placeholder="Shivneri Express"
                   {...register("vehicleName", {
                     required: {
                       value: true,
@@ -125,16 +134,16 @@ export default function AddVehicle() {
                 />
 
                 <div style={{ minHeight: "20px" }}>
-                  {formState.errors.vehicleName && (
+                  {formState.errors.vehicleName &&
                     <div className="invalid-feedback d-block">
                       {formState.errors.vehicleName.message}
                     </div>
-                  )}
+                  }
                 </div>
 
               </div>
 
-              <div className="mb-3 col-md-6">
+              <div className="col-md-6">
 
                 <label className="form-label fw-semibold">
                   Vehicle Number
@@ -157,21 +166,21 @@ export default function AddVehicle() {
                 />
 
                 <div style={{ minHeight: "20px" }}>
-                  {formState.errors.vehicleNumber && (
+                  {formState.errors.vehicleNumber &&
                     <div className="invalid-feedback d-block">
                       {formState.errors.vehicleNumber.message}
                     </div>
-                  )}
+                  }
                 </div>
 
               </div>
 
             </div>
 
-            {/* Type + Capacity */}
-            <div className="row">
+            {/* Vehicle Type + Capacity */}
+            <div className="row mt-2">
 
-              <div className="mb-3 col-md-6">
+              <div className="col-md-6">
 
                 <label className="form-label fw-semibold">
                   Vehicle Type
@@ -190,31 +199,29 @@ export default function AddVehicle() {
                     }
                   })}
                 >
-
                   <option value="">
                     Select Vehicle Type
                   </option>
 
                   <option value="AC">AC</option>
-                  <option value="NON_AC">NON_AC</option>
-                  <option value="SLEEPER">SLEEPER</option>
+                  <option value="NON_AC">NON AC</option>
+                  <option value="SLEEPER">Sleeper</option>
                   <option value="SEMI_SLEEPER">
-                    SEMI_SLEEPER
+                    Semi Sleeper
                   </option>
-
                 </select>
 
                 <div style={{ minHeight: "20px" }}>
-                  {formState.errors.vehicleType && (
+                  {formState.errors.vehicleType &&
                     <div className="invalid-feedback d-block">
                       {formState.errors.vehicleType.message}
                     </div>
-                  )}
+                  }
                 </div>
 
               </div>
 
-              <div className="mb-3 col-md-6">
+              <div className="col-md-6">
 
                 <label className="form-label fw-semibold">
                   Capacity
@@ -227,7 +234,7 @@ export default function AddVehicle() {
                       ? "is-invalid"
                       : ""
                   }`}
-                  placeholder="Enter capacity"
+                  placeholder="40"
                   {...register("capacity", {
                     required: {
                       value: true,
@@ -237,22 +244,53 @@ export default function AddVehicle() {
                 />
 
                 <div style={{ minHeight: "20px" }}>
-                  {formState.errors.capacity && (
+                  {formState.errors.capacity &&
                     <div className="invalid-feedback d-block">
                       {formState.errors.capacity.message}
                     </div>
-                  )}
+                  }
                 </div>
 
               </div>
 
             </div>
 
+            {/* Fare + Route */}
+            <div className="row mt-2">
 
-            {/* Route + Status */}
-            <div className="row">
+              <div className="col-md-6">
 
-              <div className="mb-3 col-md-6">
+                <label className="form-label fw-semibold">
+                  Fare Per Seat (Rs.)
+                </label>
+
+                <input
+                  type="number"
+                  className={`form-control ${
+                    formState.errors.farePerSeat
+                      ? "is-invalid"
+                      : ""
+                  }`}
+                  placeholder="499"
+                  {...register("farePerSeat", {
+                    required: {
+                      value: true,
+                      message: "Fare is required"
+                    }
+                  })}
+                />
+
+                <div style={{ minHeight: "20px" }}>
+                  {formState.errors.farePerSeat &&
+                    <div className="invalid-feedback d-block">
+                      {formState.errors.farePerSeat.message}
+                    </div>
+                  }
+                </div>
+
+              </div>
+
+              <div className="col-md-6">
 
                 <label className="form-label fw-semibold">
                   Assign Route
@@ -276,28 +314,72 @@ export default function AddVehicle() {
                     Select Route
                   </option>
 
-                  {routes.map((route) => (
-                    <option
-                      key={route.routeId}
-                      value={Number(route.routeId)}
-                    >
-                      {route.routeName}
+                  {
+                    loadingRoutes
+                    ?
+                    <option>
+                      Loading Routes...
                     </option>
-                  ))}
+                    :
+                    routes.map((route) => (
+                      <option
+                        key={route.routeId}
+                        value={route.routeId}
+                      >
+                        {route.source} to {route.destination}
+                      </option>
+                    ))
+                  }
 
                 </select>
 
                 <div style={{ minHeight: "20px" }}>
-                  {formState.errors.routeId && (
+                  {formState.errors.routeId &&
                     <div className="invalid-feedback d-block">
                       {formState.errors.routeId.message}
                     </div>
-                  )}
+                  }
                 </div>
 
               </div>
 
-              <div className="mb-3 col-md-6">
+            </div>
+
+            {/* Trip Date + Status */}
+            <div className="row mt-2">
+
+              <div className="col-md-6">
+
+                <label className="form-label fw-semibold">
+                  Trip Date
+                </label>
+
+                <input
+                  type="date"
+                  className={`form-control ${
+                    formState.errors.tripDate
+                      ? "is-invalid"
+                      : ""
+                  }`}
+                  {...register("tripDate", {
+                    required: {
+                      value: true,
+                      message: "Trip date required"
+                    }
+                  })}
+                />
+
+                <div style={{ minHeight: "20px" }}>
+                  {formState.errors.tripDate &&
+                    <div className="invalid-feedback d-block">
+                      {formState.errors.tripDate.message}
+                    </div>
+                  }
+                </div>
+
+              </div>
+
+              <div className="col-md-6">
 
                 <label className="form-label fw-semibold">
                   Status
@@ -336,24 +418,24 @@ export default function AddVehicle() {
                 </select>
 
                 <div style={{ minHeight: "20px" }}>
-                  {formState.errors.status && (
+                  {formState.errors.status &&
                     <div className="invalid-feedback d-block">
                       {formState.errors.status.message}
                     </div>
-                  )}
+                  }
                 </div>
 
               </div>
 
             </div>
 
-            {/* Submit Button */}
-            <button className="btn btn-dark w-100 py-2">
-
+            {/* Submit */}
+            <button
+              type="submit"
+              className="btn btn-dark w-100 mt-3 py-2"
+            >
               <i className="bi bi-plus-circle me-2"></i>
-
               Add Vehicle
-
             </button>
 
           </form>

@@ -15,6 +15,13 @@ import UserHome from './userComponents/UserHome.jsx';
 import FetchUserRoutes from './userComponents/routes/FetchUserRoutes.jsx';
 import { ToastContainer, Zoom } from 'react-toastify';
 import UserBookings from './userComponents/booking/UserBookings.jsx';
+import Register from './userComponents/authentication/Register.jsx';
+import Login from './userComponents/authentication/Login.jsx';
+import MyBookings from './userComponents/booking/MyBookings.jsx';
+import ReportBooking from './userComponents/booking/ReportBooking.jsx';
+import UserProfile from './userComponents/profile/UserProfile.jsx';
+import AdminBookings from './components/booking/AdminBookings.jsx';
+import AdminReports from './components/reports/AdminReports.jsx';
 
 let routes = createBrowserRouter([
   {
@@ -43,6 +50,14 @@ let routes = createBrowserRouter([
       {
         path: "add-vehicle",
         element: <AddVehicle />
+      },
+      {
+        path: "bookings",
+        element: <AdminBookings />
+      },
+      {
+        path: "reports",
+        element: <AdminReports />
       }
     ]
   },
@@ -61,6 +76,26 @@ let routes = createBrowserRouter([
       {
         path:"booking",
         element:<UserBookings/>
+      },
+      {
+        path:"bookings",
+        element:<MyBookings/>
+      },
+      {
+        path:"bookings/:bookingId/report",
+        element:<ReportBooking/>
+      },
+      {
+        path:"profile",
+        element:<UserProfile/>
+      },
+      {
+    path:"register",
+    element:<Register/>
+      },
+      {
+    path:"login",
+    element:<Login/>
       }
     ]
   }

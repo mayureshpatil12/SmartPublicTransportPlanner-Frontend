@@ -1,6 +1,14 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import logo from "../../assets/yatrasetu-logo.svg";
 
 function Navbar() {
+  const navigate = useNavigate();
+
+  function logoutAdmin()
+  {
+    localStorage.clear();
+    navigate("/login");
+  }
 
   return (
 
@@ -9,7 +17,12 @@ function Navbar() {
       {/* Logo */}
       <Link className="navbar-brand fw-bold fs-4" to="/admin">
 
-        <i className="bi bi-bus-front-fill text-warning me-2"></i>
+        <img
+          src={logo}
+          alt="YatraSetu"
+          className="me-2"
+          style={{ width:"38px", height:"38px" }}
+        />
 
         Smart Transport Admin
 
@@ -94,6 +107,67 @@ function Navbar() {
               Add Vehicle
 
             </Link>
+
+          </li>
+
+          <li className="nav-item">
+
+            <Link
+              className="nav-link fw-semibold"
+              to="/admin/bookings"
+            >
+
+              <i className="bi bi-ticket-perforated-fill me-1"></i>
+
+              Bookings
+
+            </Link>
+
+          </li>
+
+          <li className="nav-item">
+
+            <Link
+              className="nav-link fw-semibold"
+              to="/admin/reports"
+            >
+
+              <i className="bi bi-flag-fill me-1"></i>
+
+              Reports
+
+            </Link>
+
+          </li>
+
+          <li className="nav-item">
+
+            <Link
+              className="btn btn-outline-light btn-sm rounded-pill px-3 mt-1 mt-lg-0"
+              to="/"
+            >
+
+              <i className="bi bi-person-fill me-1"></i>
+
+              User Panel
+
+            </Link>
+
+          </li>
+
+          <li className="nav-item">
+
+            <button
+              type="button"
+              className="btn btn-warning btn-sm rounded-pill px-3 fw-semibold mt-1 mt-lg-0"
+              onClick={logoutAdmin}
+            >
+
+              <i className="bi bi-box-arrow-right me-1"></i>
+
+              Logout
+
+            </button>
 
           </li>
 
